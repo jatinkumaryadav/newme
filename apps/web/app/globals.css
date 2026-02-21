@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+}
+
+body {
+  @apply min-h-screen bg-slate-950 text-slate-100 antialiased;
+}
+
+.glass {
+  @apply rounded-2xl border border-white/15 bg-white/10 backdrop-blur-2xl shadow-2xl;
+}

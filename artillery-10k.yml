@@ -1,0 +1,39 @@
+config:
+  target: "http://localhost:3001"
+  phases:
+    - duration: 120
+      arrivalRate: 200
+      rampTo: 2000
+      name: warmup
+    - duration: 300
+      arrivalRate: 2000
+      rampTo: 10000
+      name: spike-to-10k
+    - duration: 300
+      arrivalRate: 10000
+      name: sustained-10k
+  defaults:
+    headers:
+      content-type: application/json
+  plugins:
+    metrics-by-endpoint: {}
+scenarios:
+  - name: "guest-search-and-availability"
+    weight: 70
+    flow:
+      - get:
+          url: "/api/listings?city=miami&guests=2"
+      - post:
+          url: "/api/bookings/availability"
+          json:
+            listingId: "ckq1234567890abcdef1234"
+            checkIn: "2026-06-01"
+            checkOut: "2026-06-05"
+            guests: 2
+  - name: "service-health-probes"
+    weight: 30
+    flow:
+      - get:
+          url: "/healthz"
+      - get:
+          url: "/readyz"
