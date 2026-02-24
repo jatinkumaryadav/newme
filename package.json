@@ -1,0 +1,31 @@
+{
+  "name": "newme",
+  "private": true,
+  "packageManager": "pnpm@9.12.3",
+  "workspaces": [
+    "apps/*",
+    "shared"
+  ],
+  "scripts": {
+    "dev": "pnpm -r --parallel dev",
+    "build": "pnpm -r build",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test",
+    "test:e2e": "playwright test",
+    "prisma:migrate": "prisma migrate dev --schema prisma/schema.prisma",
+    "prisma:generate": "prisma generate --schema prisma/schema.prisma",
+    "load:test": "artillery run artillery.yml",
+    "load:test:10k": "artillery run artillery-10k.yml",
+    "verify:all": "pnpm lint && pnpm test && pnpm test:e2e"
+  },
+  "devDependencies": {
+    "@lhci/cli": "^0.14.0",
+    "@playwright/test": "^1.50.1",
+    "@types/node": "^22.10.2",
+    "artillery": "^2.0.19",
+    "prisma": "^6.0.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

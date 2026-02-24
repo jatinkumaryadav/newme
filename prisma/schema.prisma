@@ -1,0 +1,135 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  GUEST
+  OWNER
+  ADMIN
+}
+
+enum ListingStatus {
+  DRAFT
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELED
+  COMPLETED
+}
+
+model User {
+  id            String     @id @default(cuid())
+  name          String?
+  email         String     @unique
+  emailVerified DateTime?
+  image         String?
+  role          Role       @default(GUEST)
+  passwordHash  String?
+  listings      Listing[]
+  bookings      Booking[]  @relation("GuestBookings")
+  reviews       Review[]
+  favorites     Favorite[]
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  @@index([role])
+}
+
+model Listing {
+  id                String         @id @default(cuid())
+  ownerId           String
+  title             String
+  description       String
+  city              String
+  country           String
+  address           String
+  latitude          Float
+  longitude         Float
+  pricePerNight     Int
+  cleaningFee       Int            @default(0)
+  maxGuests         Int
+  bedrooms          Int
+  bathrooms         Int
+  amenities         String[]
+  photos            String[]
+  status            ListingStatus  @default(PENDING)
+  bookings          Booking[]
+  reviews           Review[]
+  favorites         Favorite[]
+  seasonalPricing   SeasonalPrice[]
+  iCalUrl           String?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  owner             User           @relation(fields: [ownerId], references: [id])
+
+  @@index([city, country])
+  @@index([status])
+  @@index([ownerId])
+}
+
+model SeasonalPrice {
+  id         String   @id @default(cuid())
+  listingId  String
+  startDate  DateTime
+  endDate    DateTime
+  nightPrice Int
+  minNights  Int      @default(1)
+  listing    Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@index([listingId, startDate, endDate])
+}
+
+model Booking {
+  id                 String        @id @default(cuid())
+  listingId          String
+  guestId            String
+  checkIn            DateTime
+  checkOut           DateTime
+  guests             Int
+  totalPrice         Int
+  serviceFee         Int
+  stripePaymentId    String?
+  status             BookingStatus @default(PENDING)
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+  listing            Listing       @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  guest              User          @relation("GuestBookings", fields: [guestId], references: [id])
+
+  @@index([listingId, checkIn, checkOut])
+  @@index([guestId])
+  @@unique([listingId, checkIn, checkOut, guestId])
+}
+
+model Review {
+  id         String   @id @default(cuid())
+  listingId  String
+  authorId   String
+  rating     Int
+  comment    String
+  createdAt  DateTime @default(now())
+  listing    Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  author     User     @relation(fields: [authorId], references: [id])
+
+  @@index([listingId])
+  @@index([authorId])
+}
+
+model Favorite {
+  id        String   @id @default(cuid())
+  userId    String
+  listingId String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, listingId])
+}
